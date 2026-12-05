@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="Pirate Token Chest Tracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Pirate Chest Tracker</title>
+  <style>
+    :root { color-scheme: dark; --gold:#d4af37; --bg:#111114; --card:#1e1e22; --muted:#92929a; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at top,#25231b 0,#111114 48%); color:#fff; font-family:system-ui,-apple-system,Segoe UI,sans-serif; display:flex; justify-content:center; padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+    main { width:min(100%,430px); }
+    .card { background:rgba(30,30,34,.96); border:1px solid #393326; border-radius:22px; padding:24px; box-shadow:0 18px 55px #0008; }
+    header { display:flex; align-items:center; gap:10px; color:var(--gold); font-weight:750; letter-spacing:.2px; font-size:17px; }
+    .sub { color:var(--muted); font-size:13px; margin:7px 0 24px; }
+    .count-wrap { text-align:center; padding:14px 0 20px; }
+    .count-label { color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:700; }
+    #count { font-size:clamp(76px,22vw,108px); font-weight:850; line-height:1.15; font-variant-numeric:tabular-nums; letter-spacing:-4px; margin:4px 0; }
+    .main-btn { width:100%; border:0; border-radius:15px; padding:18px; background:linear-gradient(135deg,#e5c65d,#b58a1b); color:#17140b; font-size:20px; font-weight:850; box-shadow:0 5px 0 #755711; cursor:pointer; }
+    .main-btn:active { transform:translateY(3px); box-shadow:0 2px 0 #755711; }
+    .row { display:flex; gap:10px; margin-top:14px; }
+    .secondary { flex:1; border:1px solid #48433a; border-radius:12px; background:#29282a; color:#eee; padding:13px 10px; font-weight:650; font-size:14px; cursor:pointer; }
+    .secondary:active { background:#38352e; }
+    .settings { margin-top:18px; border-top:1px solid #393939; padding-top:16px; }
+    label { display:block; color:var(--muted); font-size:13px; margin-bottom:8px; }
+    input { width:100%; border:1px solid #48433a; border-radius:10px; background:#121214; color:white; padding:12px; font-size:16px; }
+    .hint { color:#777780; font-size:12px; line-height:1.5; margin:14px 2px 0; text-align:center; }
+    #toast { min-height:20px; color:var(--gold); font-size:12px; text-align:center; margin-top:12px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <header><span aria-hidden="true">⚓</span><span>PIRATE TOKEN CHEST TRACKER</span></header>
+    <p class="sub">Dein persönlicher Fortnite-Truhen-Zähler</p>
+    <div class="count-wrap">
+      <div class="count-label">Geöffnete Truhen</div>
+      <div id="count" aria-live="polite">0</div>
+    </div>
+    <button class="main-btn" id="add">＋ TRUHE ZÄHLEN</button>
+    <div class="row">
+      <button class="secondary" id="minus">− 1</button>
+      <button class="secondary" id="reset">Zurücksetzen</button>
+    </div>
+    <div class="settings">
+      <label for="goal">Optionales Ziel (Truhen)</label>
+      <input id="goal" type="number" min="0" inputmode="numeric" placeholder="z. B. 100">
+      <p class="hint">Dein Zählerstand und dein Ziel werden automatisch auf diesem Gerät gespeichert.</p>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+  <p class="hint">Pirate Chest Tracker · Läuft auch offline, sobald die App einmal geladen wurde.</p>
+</main>
+<script>
+  const countEl = document.querySelector('#count');
+  const goalEl = document.querySelector('#goal');
+  const toast = document.querySelector('#toast');
+  let count = Math.max(0, Number(localStorage.getItem('pirate-count') || 0));
+  goalEl.value = localStorage.getItem('pirate-goal') || '';
+  function render() {
+    countEl.textContent = count.toLocaleString('de-DE');
+    localStorage.setItem('pirate-count', String(count));
+    const goal = Number(goalEl.value);
+    toast.textContent = goal > 0 ? (count >= goal ? '🏆 Ziel erreicht!' : `${Math.max(0, goal-count)} bis zu deinem Ziel`) : '';
+  }
+  document.querySelector('#add').addEventListener('click', () => { count++; render(); });
+  document.querySelector('#minus').addEventListener('click', () => { count = Math.max(0, count-1); render(); });
+  document.querySelector('#reset').addEventListener('click', () => {
+    if (confirm('Zähler wirklich auf 0 zurücksetzen?')) { count = 0; render(); }
+  });
+  goalEl.addEventListener('input', () => { localStorage.setItem('pirate-goal', goalEl.value); render(); });
+  render();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
